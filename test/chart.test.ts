@@ -97,6 +97,25 @@ describe('renderTrafficChart time axis', () => {
   });
 });
 
+describe('renderTrafficChart gaps', () => {
+  it('draws isolated samples without joining across missing buckets', () => {
+    const points = [100, 80, null, 0, 50, 60].map((traffic, i) => ({
+      t: new Date(Date.UTC(2026, 9, 31, i)).toISOString(), traffic, gap: i === 4,
+    }));
+    const svg = renderTrafficChart({ term: 'Astra', points });
+    expect(svg.match(/<polyline /g)).toHaveLength(1);
+    expect(svg).toContain('points="58.0,32.0 186.4,74.0"');
+    expect(svg).toContain('<circle cx="443.2" cy="242.0" r="2" fill="#2563eb"/>');
+    expect(svg).not.toContain('cx="571.6"');
+  });
+
+  it('shows a lone anchor value even when there is no term series', () => {
+    const svg = renderTrafficChart({ term: 'Astra', points: [], anchorPoints: [at('2026-10-31T00:00:00Z', 40)] });
+    expect(svg).toContain('<circle cx="379.0" cy="32.0" r="2" fill="#9ca3af"/>');
+    expect(svg).not.toContain('<polyline');
+  });
+});
+
 describe('renderTrafficChart label placement', () => {
   const series = (values: number[], start = '2026-10-26T08:00:00.000Z') =>
     values.map((traffic, i) => at(new Date(Date.parse(start) + i * 60 * 60 * 1000).toISOString(), traffic));

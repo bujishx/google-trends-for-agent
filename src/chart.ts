@@ -93,11 +93,12 @@ export function renderTrafficChart(opts: TrafficChartOptions): string {
   const x = (i: number) => LEFT + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
   const y = (v: number) => TOP + plotH - (Math.max(0, v) / yMax) * plotH;
   const segments = (rows: readonly TrafficChartPoint[]) => {
-    const out: string[] = []; let current: string[] = [];
-    const flush = () => { if (current.length > 1) out.push(current.join(' ')); current = []; };
+    type Point = { cx: string; cy: string };
+    const out: Point[][] = []; let current: Point[] = [];
+    const flush = () => { if (current.length) out.push(current); current = []; };
     rows.forEach((p, i) => {
       if (p.gap || p.traffic === null) { flush(); return; }
-      current.push(`${x(i).toFixed(1)},${y(p.traffic).toFixed(1)}`);
+      current.push({ cx: x(i).toFixed(1), cy: y(p.traffic).toFixed(1) });
     });
     flush();
     return out;
@@ -124,8 +125,11 @@ export function renderTrafficChart(opts: TrafficChartOptions): string {
     return `<line x1="${x(i).toFixed(1)}" y1="${axisY}" x2="${x(i).toFixed(1)}" y2="${axisY + 4}" stroke="#d1d5db" stroke-width="1"/>` +
       `<text class="x-tick" x="${textX.toFixed(1)}" y="${axisY + 17}" text-anchor="${textAnchor}" font-family="system-ui,sans-serif" font-size="11" fill="#6b7280">${esc(label)}</text>`;
   }).join('');
-  const line = (segs: string[], color: string, dash = false, cls = '') => segs.map(s =>
-    `<polyline${cls ? ` class="${cls}"` : ''} points="${s}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dash ? ' stroke-dasharray="6 5"' : ''}/>`).join('');
+  const line = (segs: ReturnType<typeof segments>, color: string, dash = false, cls = '') => segs.map(segment => {
+    if (segment.length === 1) return `<circle cx="${segment[0].cx}" cy="${segment[0].cy}" r="2" fill="${color}"/>`;
+    const coordinates = segment.map(({ cx, cy }) => `${cx},${cy}`).join(' ');
+    return `<polyline${cls ? ` class="${cls}"` : ''} points="${coordinates}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dash ? ' stroke-dasharray="6 5"' : ''}/>`;
+  }).join('');
   const visible = points.map((p, i) => ({ ...p, i })).filter(p => !p.gap && p.traffic !== null) as { i: number; t: string; traffic: number }[];
   const peak = visible.reduce<{ i: number; t: string; traffic: number } | undefined>((best, p) => !best || p.traffic > best.traffic ? p : best, undefined);
   const latest = visible.at(-1);
