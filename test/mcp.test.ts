@@ -25,10 +25,13 @@ describe('MCP offline', () => {
     const modes = Array.from(guide.matchAll(/```json\s+([\s\S]*?)```/g), ([, json]) => {
       const server = JSON.parse(json).context_servers['google-trends'];
       expect(server.command).toBe('gtfa-mcp');
-      const options = resolveMcpCliOptions(server.args, server.env ?? {});
+      // Neither example should silently use an egress mode inherited by Zed.
+      const options = resolveMcpCliOptions(server.args, { GTFA_EGRESS: 'actor-own', ...server.env });
       expect(options.http).toBe(false);
       if (options.egress === 'actor-public') {
         expect(server.env.APIFY_TOKEN).toBe('<your-apify-token>');
+      } else {
+        expect(server.env?.APIFY_TOKEN).toBeUndefined();
       }
       return options.egress;
     });

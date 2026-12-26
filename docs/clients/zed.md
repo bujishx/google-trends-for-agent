@@ -16,7 +16,7 @@ Open your **user** settings JSON in Zed. If it already has a `context_servers` o
 
 ## Local queries
 
-This sends requests directly from your machine. No Apify account is required.
+The explicit `--egress local` sends requests directly from your machine even if Zed inherits `GTFA_EGRESS=actor-public`. No Apify account is required.
 
 ```json
 {
