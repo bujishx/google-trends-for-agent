@@ -12,6 +12,7 @@
 | **OpenAI Codex CLI & App** | Remote MCP (`codex mcp add`) or local stdio `gtfa-mcp` | `codex mcp login` OAuth or `APIFY_TOKEN` in stdio `env` | [Codex setup guide](clients/codex.md) |
 | **Zed** | Local stdio via `context_servers` | Direct or optional `--egress actor-public` with `APIFY_TOKEN` | [Zed setup guide](clients/zed.md) |
 | **Cursor, VS Code, Windsurf & Cline** | Streamable HTTP `mcp.json` or local stdio `gtfa-mcp` | OAuth (or Bearer header if IDE loops on OAuth) | [Cursor & VS Code setup guide](clients/cursor-vscode.md) |
+| **Node.js MCP SDK** | Local stdio `gtfa-mcp` launched by Node | No token for local mode, `APIFY_TOKEN` for public Actor egress | [SDK setup guide](clients/node-sdk.md) |
 | **OpenClaw & Generic CLI / Local Agents** | Local CLI (`gtfa`) or stdio / HTTP MCP (`gtfa-mcp`) | Direct (`--egress local`) or `--egress actor-public` + `APIFY_TOKEN` | [OpenClaw & CLI guide](clients/openclaw.md) |
 
 ---
